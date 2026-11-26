@@ -92,7 +92,7 @@ namespace ThemeStore {
 // ---------------------------------------------------------------
 //  THEME WINDOW (popup)
 // ---------------------------------------------------------------
-class ThemePopup : public Popup<> {
+class ThemePopup : public Popup {
 protected:
     static inline ThemePopup* s_instance = nullptr;
 
@@ -101,20 +101,23 @@ protected:
     CCLabelBMFont* m_status = nullptr;
     std::array<CCSprite*, 10> m_checks{};
 
-    bool setup() override {
+    bool init() {
+        if (!Popup::init(440.f, 290.f)) return false;
+
         s_instance = this;
         this->setTitle("Theme Selector");
 
-        // origin = bottom-left of the popup, in m_mainLayer coordinates
-        CCPoint origin = m_bgSprite->getPosition() - CCPoint(m_size.width / 2, m_size.height / 2);
+        // popup size + origin (bottom-left), in m_mainLayer coordinates
+        CCSize popupSize = m_bgSprite->getContentSize();
+        CCPoint origin = m_bgSprite->getPosition() - CCPoint(popupSize.width / 2, popupSize.height / 2);
 
         // convert main-layer coords -> button-menu coords (so touches work)
         auto toMenu = [this](CCPoint p) {
             return m_buttonMenu->convertToNodeSpace(m_mainLayer->convertToWorldSpace(p));
         };
 
-        float W = m_size.width;
-        float H = m_size.height;
+        float W = popupSize.width;
+        float H = popupSize.height;
 
         // ---- preview bar (shows current theme gradient + accent line)
         m_preview = CCLayerGradient::create(ccc4(0, 0, 0, 255), ccc4(0, 0, 0, 255), ccp(1, 0));
@@ -249,7 +252,7 @@ protected:
 
     void onClose(CCObject* sender) override {
         s_instance = nullptr;
-        Popup<>::onClose(sender);
+        Popup::onClose(sender);
     }
 
 public:
@@ -259,7 +262,7 @@ public:
 
     static ThemePopup* create() {
         auto ret = new ThemePopup();
-        if (ret->initAnchored(440.f, 290.f)) {
+        if (ret->init()) {
             ret->autorelease();
             return ret;
         }
